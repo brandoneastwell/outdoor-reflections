@@ -6,7 +6,7 @@ Outdoor Reflections combines a block-based writing space with a pressure-aware d
 
 This repository contains **v0.1**, the first deployed release of Outdoor Reflections. It delivers the core editor, offline persistence, synchronization, authentication and AI foundations as a working full-stack product.
 
-**Live app:** [outdoor-reflections.vercel.app](https://outdoor-reflections.vercel.app)
+**Live app:** [outdoor-reflections.com](https://www.outdoor-reflections.com)
 
 ![Outdoor Reflections landing page with an example entry containing writing and a sketch](docs/images/outdoor-reflections-page.png)
 
