@@ -8,7 +8,9 @@ This repository contains **v0.1**, the first deployed release of Outdoor Reflect
 
 **Live app:** [outdoor-reflections.vercel.app](https://outdoor-reflections.vercel.app)
 
-![Outdoor Reflections entry editor on mobile](public/8414a7e6-d253-4af9-b68a-a7e24016c7ae.png)
+![Outdoor Reflections landing page with an example entry containing writing and a sketch](docs/images/outdoor-reflections-page.png)
+
+The landing page shows the two kinds of content a reflection can hold. [View the editor on mobile](public/8414a7e6-d253-4af9-b68a-a7e24016c7ae.png).
 
 ## Technical highlights
 
