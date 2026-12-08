@@ -121,3 +121,25 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Deploy to a VPS
+
+The production Compose file runs the NestJS API, AI service, and Redis. It uses an external PostgreSQL database and a host reverse proxy. Redis persists AI quota data in a named Docker volume. The API binds to `127.0.0.1:3001` for the proxy, and the AI service and Redis are reachable within Compose only.
+
+From the repository root on the VPS, create the production environment file and fill in its values. Use your existing production database URL to retain journals and sessions. Preserve the existing JWT secrets if you want existing sessions to remain valid.
+
+```sh
+install -m 600 backend/.env.production.example backend/.env.production.local
+```
+
+For each release, build the images, apply migrations, and start the services. The final command waits for the containers to become healthy.
+
+```sh
+docker compose --env-file backend/.env.production.local -f backend/docker-compose.prod.yml build &&
+docker compose --env-file backend/.env.production.local -f backend/docker-compose.prod.yml run --rm --no-deps backend-api npm exec -- prisma migrate deploy &&
+docker compose --env-file backend/.env.production.local -f backend/docker-compose.prod.yml up -d --wait
+```
+
+Configure the VPS reverse proxy to terminate HTTPS and forward API requests to `http://127.0.0.1:3001`. Set `NEXT_PUBLIC_BACKEND_API_URL` in Vercel to the public HTTPS API URL and rebuild the frontend. Set `FRONTEND_URL` in Compose to the frontend origin. Use HTTPS frontend and API subdomains of the same custom domain so browsers send the existing `SameSite=Strict` auth cookies.
+
+Google sign-in requires a code change before it works in this setup. The current strategy sends a localhost callback URL. Configure the application to use a production callback and register that URL in Google Cloud.

@@ -7,6 +7,7 @@ import { GoogleAuthGuard } from './google-auth-guard';
 import { LocalAuthGuard } from './local-auth-guard';
 import { JwtAuthGuard } from './jwt-auth-guard';
 import { PrismaService } from '../database/prisma.service';
+import { MAIL_TRANSPORTER } from '../mail/mail.constants';
 import * as bcrypt from 'bcryptjs';
 import cookieParser from 'cookie-parser';
 import type { Server } from 'node:http';
@@ -63,6 +64,8 @@ describe('Auth flow end to end tests', () => {
         }),
       ],
     })
+      .overrideProvider(MAIL_TRANSPORTER)
+      .useValue({ sendMail: jest.fn() })
       .overrideGuard(GoogleAuthGuard)
       .useValue({
         canActivate(context: ExecutionContext) {
