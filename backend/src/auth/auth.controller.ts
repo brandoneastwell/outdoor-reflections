@@ -11,6 +11,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { LocalAuthGuard } from './local-auth-guard';
 import { JwtAuthGuard } from './jwt-auth-guard';
@@ -21,7 +22,10 @@ import { getRefreshTokenFromCookie, setAuthTokenInCookies } from './helpers';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private configService: ConfigService,
+  ) {}
 
   @UseGuards(JwtAuthGuard)
   @Get('me')
@@ -89,15 +93,13 @@ export class AuthController {
   @Get('google/callback')
   @UseGuards(GoogleAuthGuard)
   async googleCallback(@Req() req: Request, @Res() res: Response) {
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
     const authenticated = await this.authService.loginWithGoogle(
       req,
       getRefreshTokenFromCookie(req),
     );
     setAuthTokenInCookies(res, authenticated.token);
-    return res.status(200).json({
-      message: 'Successfully logged in with Google',
-      id: authenticated.userId,
-    });
+    return res.redirect(frontendUrl);
   }
 
   @Post('forgot-password')

@@ -280,10 +280,11 @@ describe('Auth flow end to end tests', () => {
     await request(httpServer).get('/auth/google').expect(200);
   });
 
-  it('GET auth/google/callback sets auth cookies', async () => {
+  it('GET auth/google/callback sets auth cookies and redirects to the frontend', async () => {
     const response = await request(httpServer)
       .get('/auth/google/callback')
-      .expect(200);
+      .expect(302)
+      .expect('Location', process.env.FRONTEND_URL!);
 
     const cookies = response.headers['set-cookie'];
     expect(cookies).toEqual(
@@ -293,7 +294,7 @@ describe('Auth flow end to end tests', () => {
 
   it('GET auth/google/callback called twice returns a 409 conflict', async () => {
     const agent = request.agent(httpServer);
-    await agent.get('/auth/google/callback').expect(200);
+    await agent.get('/auth/google/callback').expect(302);
 
     const res = await agent.get('/auth/google/callback').expect(409);
 

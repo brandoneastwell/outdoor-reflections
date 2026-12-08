@@ -142,4 +142,6 @@ docker compose --env-file backend/.env.production.local -f backend/docker-compos
 
 Configure the VPS reverse proxy to terminate HTTPS and forward API requests to `http://127.0.0.1:3001`. Set `NEXT_PUBLIC_BACKEND_API_URL` in Vercel to the public HTTPS API URL and rebuild the frontend. Set `FRONTEND_URL` in Compose to the frontend origin. Use HTTPS frontend and API subdomains of the same custom domain so browsers send the existing `SameSite=Strict` auth cookies.
 
-Google sign-in requires a code change before it works in this setup. The current strategy sends a localhost callback URL. Configure the application to use a production callback and register that URL in Google Cloud.
+For Google sign-in, set `GOOGLE_CALLBACK_URL` in `backend/.env.production.local` to the public API callback URL, such as `https://api.example.com/auth/google/callback`. Add the exact same URL under **Authorized redirect URIs** for the OAuth client in Google Cloud. After sign-in, the API sets the auth cookies and redirects to `FRONTEND_URL`.
+
+For local development, Google sign-in defaults to `http://localhost:3001/auth/google/callback` when `GOOGLE_CALLBACK_URL` and `PORT` are unset. Register your local API callback separately if you use Google sign-in locally.
